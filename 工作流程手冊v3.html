@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 協作開發工作流程手冊 v3（完整版＋Prompt）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#FAF9F7; --paper-2:#F3F1ED; --ink:#1C1B1A; --ink-2:#57534E;
+  --ink-3:#8A857E; --line:#E2DED8; --line-2:#CFC9C1;
+  --accent:#C8602A; --accent-deep:#A04A20; --accent-wash:#FDF4EE;
+  --s0:oklch(50% .05 240); --s1:oklch(52% .13 230); --s2:oklch(50% .15 290);
+  --s3:oklch(58% .12 75);  --s4:oklch(52% .13 155); --s5:oklch(54% .16 25);
+  --s6:oklch(52% .10 195); --s7:oklch(48% .07 260);
+  --serif:"Noto Serif TC",serif; --sans:"Noto Sans TC",sans-serif;
+  --mono:"JetBrains Mono","SF Mono",monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.85;text-wrap:pretty}
+
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1240px;margin:0 auto}
+@media (max-width:960px){.shell{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:48px 20px 48px 32px;border-right:1px solid var(--line)}
+.toc-brand{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:24px}
+.toc-group{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin:22px 0 8px}
+.toc a{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-2);text-decoration:none;padding:4.5px 8px;border-radius:6px;line-height:1.4}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transform:translateY(-1px)}
+.main{padding:64px 56px 120px;max-width:900px}
+@media (max-width:960px){.main{padding:40px 20px 80px}}
+
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+h1{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;letter-spacing:.01em}
+.cover-sub{margin-top:16px;color:var(--ink-2);font-size:15px;max-width:620px}
+.cover-meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.cover-meta div{padding:12px 20px;border-right:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.cover-meta div:last-child{border-right:none}
+.cover-meta b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.principle{margin-top:36px;padding:26px 30px;background:var(--accent-wash);border:1px solid oklch(75% .08 50/.5);border-radius:12px}
+.principle p{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.75;color:var(--accent-deep)}
+
+.h-sec{font-family:var(--serif);font-weight:700;font-size:22px;margin:72px 0 6px;padding-top:24px;border-top:1px solid var(--line-2)}
+.h-sec-sub{color:var(--ink-3);font-size:13px;margin-bottom:26px}
+
+.rail{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.rail-row{display:grid;grid-template-columns:120px 1fr 220px;align-items:center;padding:13px 22px;border-bottom:1px solid var(--line);font-size:14px;text-decoration:none;color:var(--ink)}
+.rail-row:last-of-type{border-bottom:none}
+.rail-row:hover{background:var(--paper)}
+.rail-step{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;font-weight:600}
+.rail-step .dot{width:10px;height:10px;border-radius:50%}
+.rail-name{font-weight:700}
+.rail-name small{font-weight:400;color:var(--ink-3);margin-left:10px;font-size:12.5px}
+.rail-tag{font-size:12px;color:var(--ink-2);text-align:right}
+.rail-loop{padding:12px 22px;background:var(--paper-2);font-size:12.5px;color:var(--ink-2);font-family:var(--mono)}
+
+.step{margin-top:72px}
+.step-head{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:3px solid var(--sc,var(--ink))}
+.step-num{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.1em;color:#fff;background:var(--sc,var(--ink));padding:5px 12px;border-radius:7px;white-space:nowrap}
+.step-head h2{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1.3}
+.step-head .q{margin-left:auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+@media (max-width:700px){.step-head{flex-wrap:wrap}.step-head .q{margin-left:0;width:100%}}
+
+.field{display:grid;grid-template-columns:130px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+@media (max-width:700px){.field{grid-template-columns:1fr;gap:6px;padding:16px 0}}
+.field-label{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-top:5px;line-height:1.6}
+.field-body{font-size:14.5px;color:var(--ink)}
+.field-body b{font-weight:700}
+.field-body .file{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.field-body ol.spec{margin:6px 0 0 2px;list-style:none;counter-reset:spec}
+.field-body ol.spec li{counter-increment:spec;position:relative;padding-left:34px;margin-bottom:8px}
+.field-body ol.spec li::before{content:counter(spec);position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line-2);font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;justify-content:center;line-height:1}
+
+.substeps{margin-top:4px;position:relative}
+.substep{position:relative;padding:0 0 18px 38px}
+.substep::before{content:"";position:absolute;left:11px;top:26px;bottom:-2px;width:2px;background:var(--line)}
+.substep:last-child::before{display:none}
+.substep-n{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--sc,var(--ink));color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.substep b.t{display:block;font-size:14.5px}
+.substep p{font-size:13.5px;color:var(--ink-2);margin-top:2px}
+
+.callout{margin-top:14px;border-radius:10px;padding:16px 20px 16px 18px;background:oklch(97% .015 60);border:1px solid oklch(88% .05 60);border-left:4px solid var(--accent)}
+.callout-label{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:8px}
+.callout ul{list-style:none}
+.callout li{position:relative;padding-left:18px;font-size:13.5px;margin-bottom:7px;color:var(--ink)}
+.callout li:last-child{margin-bottom:0}
+.callout li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:2px;background:var(--accent)}
+
+.hooknote{margin-top:0;font-size:13.5px;color:var(--ink-2)}
+.hooknote .on{color:var(--s4);font-weight:700}
+.hooknote .off{color:var(--ink-3)}
+
+.prompt{margin-top:26px;border-radius:12px;overflow:hidden;border:1px solid var(--ink)}
+.prompt-head{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);padding:9px 16px}
+.prompt-head .pl{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.prompt-head .pt{font-size:12.5px;opacity:.75}
+.prompt-head button{margin-left:auto;font-family:var(--mono);font-size:11px;background:transparent;color:var(--paper);border:1px solid oklch(100% 0 0/.35);border-radius:6px;padding:3px 12px;cursor:pointer}
+.prompt-head button:hover{background:oklch(100% 0 0/.12)}
+.prompt pre{background:#23211F;color:#EDE9E3;padding:16px 20px;font-family:var(--mono);font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.prompt pre em{color:#E8A87C;font-style:normal}
+
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px;border-style:hidden;box-shadow:0 0 0 1px var(--line);border-radius:12px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:11px 16px;text-align:left;vertical-align:top;line-height:1.7}
+th{background:var(--paper-2);font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+td b{font-weight:700}
+.law{margin-top:18px;padding:18px 24px;background:var(--ink);color:var(--paper);border-radius:10px;font-family:var(--serif);font-size:15px;font-weight:600}
+footer{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════════ TOC ════════ -->
+<nav class="toc">
+  <div class="toc-brand">Workflow Manual · v3</div>
+  <div class="toc-group">流程步驟</div>
+  <a href="#s0"><span class="dot" style="background:var(--s0)"></span>0 需求探索（PRD）</a>
+  <a href="#s1"><span class="dot" style="background:var(--s1)"></span>1 蓋地基</a>
+  <a href="#s2"><span class="dot" style="background:var(--s2)"></span>2 SDD ⇄ Prototype</a>
+  <a href="#s3"><span class="dot" style="background:var(--s3)"></span>3 DS v1 造冊</a>
+  <a href="#s4"><span class="dot" style="background:var(--s4)"></span>4 拆單子</a>
+  <a href="#s5"><span class="dot" style="background:var(--s5)"></span>5 逐張執行＋驗收</a>
+  <a href="#s6"><span class="dot" style="background:var(--s6)"></span>6 階段驗收</a>
+  <a href="#s7"><span class="dot" style="background:var(--s7)"></span>7 封存歸檔</a>
+  <div class="toc-group">附錄</div>
+  <a href="#appA">A · Session 操作守則</a>
+  <a href="#appB">B · 步驟總覽表</a>
+  <a href="#appC">C · Prompt 速查表</a>
+  <a href="#appD">D · 版本變更記錄</a>
+  <a href="#appE">E · 決議記錄</a>
+</nav>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+
+<p class="eyebrow">Context Engineering · Agent Workflow</p>
+<h1>AI 協作開發<br>工作流程手冊 v3</h1>
+<p class="cover-sub">從討論需求到 AI 接手執行的完整路徑。八個步驟，每一步都有：在做什麼、建立什麼文檔、文檔要寫到什麼程度、自動防護何時生效、最常踩的坑——以及<b>進入下一步該對 Claude 說的那句話</b>（可直接複製）。</p>
+
+<div class="cover-meta">
+  <div><b>版本</b>v3.0（變更見附錄 D）</div>
+  <div><b>適用場景</b>Claude 規劃＋Claude Code 執行</div>
+  <div><b>搭配</b>模版v2/（含 hook 全套）</div>
+</div>
+
+<div class="principle">
+  <p>核心理念——讓 AI 讀全部文件的「大餐」只在拆單時吃一次，<br>之後每個任務只帶一張寫好的單子上工。</p>
+</div>
+
+<!-- ── Overview ── -->
+<h2 class="h-sec" id="overview">全局視圖</h2>
+<p class="h-sec-sub">點任一列跳到該步驟詳情。</p>
+
+<div class="rail">
+  <a class="rail-row" href="#s0">
+    <span class="rail-step" style="color:var(--s0)"><span class="dot" style="background:var(--s0)"></span>步驟 0</span>
+    <span class="rail-name">需求探索（PRD）<small>把想法聊成需求</small></span>
+    <span class="rail-tag">純討論</span>
+  </a>
+  <a class="rail-row" href="#s1">
+    <span class="rail-step" style="color:var(--s1)"><span class="dot" style="background:var(--s1)"></span>步驟 1</span>
+    <span class="rail-name">蓋地基（規矩＋選型）<small>開工前的準備，約半小時</small></span>
+    <span class="rail-tag">複製模版＋DS v0</span>
+  </a>
+  <a class="rail-row" href="#s2">
+    <span class="rail-step" style="color:var(--s2)"><span class="dot" style="background:var(--s2)"></span>步驟 2</span>
+    <span class="rail-name">SDD ⇄ Prototype 並行<small>設計圖＋樣品屋一起做</small></span>
+    <span class="rail-tag">並行互改</span>
+  </a>
+  <a class="rail-row" href="#s3">
+    <span class="rail-step" style="color:var(--s3)"><span class="dot" style="background:var(--s3)"></span>步驟 3</span>
+    <span class="rail-name">DS v1（token 造冊）<small>把用到的設計值登記入冊</small></span>
+    <span class="rail-tag">補 tokens.css</span>
+  </a>
+  <a class="rail-row" href="#s4">
+    <span class="rail-step" style="color:var(--s4)"><span class="dot" style="background:var(--s4)"></span>步驟 4</span>
+    <span class="rail-name">拆單子（plans/）<small>翻譯成自帶便當的任務單</small></span>
+    <span class="rail-tag">唯一一次「貴」的 session</span>
+  </a>
+  <a class="rail-row" href="#s5">
+    <span class="rail-step" style="color:var(--s5)"><span class="dot" style="background:var(--s5)"></span>步驟 5</span>
+    <span class="rail-name">逐張執行＋逐張驗收<small>AI 動手，你驗收</small></span>
+    <span class="rail-tag">便宜 session × N</span>
+  </a>
+  <a class="rail-row" href="#s6">
+    <span class="rail-step" style="color:var(--s6)"><span class="dot" style="background:var(--s6)"></span>步驟 6</span>
+    <span class="rail-name">階段驗收<small>對照「當初想要的」</small></span>
+    <span class="rail-tag">四層驗收</span>
+  </a>
+  <a class="rail-row" href="#s7">
+    <span class="rail-step" style="color:var(--s7)"><span class="dot" style="background:var(--s7)"></span>步驟 7</span>
+    <span class="rail-name">封存歸檔<small>為下一階段鋪路</small></span>
+    <span class="rail-tag">十分鐘</span>
+  </a>
+  <div class="rail-loop">階段二 → 回到步驟 0 寫新 PRD（只寫增量），跳過步驟 1，循環 2～7</div>
+</div>
+
+<div class="prompt">
+  <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">整個專案的第一句話（開始步驟 0）</span><button onclick="cp(this)">複製</button></div>
+  <pre>我想做一個 <em>〔產品構想，例：幫自由工作者記錄報價與請款的工具〕</em>。
+先跟我討論需求：這在解決什麼問題？給誰用？第一階段做哪些功能就好？
+先不要談任何技術。討論清楚後，照模版 PRD.md 的格式寫成 PRD，
+最後帶我跑一遍文末的「鎖定檢查清單」。</pre>
+</div>
+
+<!-- ════════ STEP 0 ════════ -->
+<section class="step" id="s0" style="--sc:var(--s0)">
+  <div class="step-head">
+    <span class="step-num">步驟 0</span>
+    <h2>需求探索與 PRD</h2>
+    <span class="q">想清楚：要做什麼</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">跟 AI 來回聊，把腦中模糊的想法變成白紙黑字的需求：解決什麼問題、給誰用、做哪些功能、做到什麼程度算成功。純聊天，這階段 AI 不動任何檔案。</div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body"><span class="file">PRD.md</span>——寫完跑文末「鎖定檢查清單」，全勾才算定稿。</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">PRD 必須界定：
+      <ol class="spec">
+        <li><b>問題陳述</b>——不超過一段話，沒參與的人看完能正確復述</li>
+        <li><b>目標用戶</b>——誰會用、主要需求</li>
+        <li><b>範圍邊界</b>——In Scope＋Out of Scope（至少 3 條，各附原因）</li>
+        <li><b>功能需求清單</b>——附 Must／Should／Could 優先級</li>
+        <li><b>成功指標</b>——可量化：基準值 → 目標值 → 衡量方式</li>
+        <li><b>驗收標準</b>——可逐條勾選，禁止「功能正常運作」這類模糊句</li>
+        <li><b>邊界情境</b>——空狀態、錯誤、權限不足、極端值、離線的預期行為</li>
+        <li><b>體驗與效能期望</b>——響應速度（頁面幾秒打開？按下去多快有反應？）<b>這是最常被忘記的需求</b>，模版有表直接填</li>
+      </ol>
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">與 AI（可用 brainstorming）來回討論：問題是什麼、給誰用、做成什麼樣才算成功。聊的重點：問題是什麼（不是「我要一個 App」，是「用戶遇到了什麼麻煩」）、這次做什麼、<b>這次不做什麼</b>。<br><b>鎖定標準：工程師拿到不需要再問任何問題。</b></div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="off">暫無</span>——純討論階段，AI 不動檔案，不需要防護。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">這階段只談問題與需求，不談技術。PRD 沒鎖定，不進下一步。階段二以後的 PRD 只寫增量，開頭一句「基於階段一的 XX」帶過即可。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>不把「解法」當「問題」——「我需要一個 App」不是問題陳述，「用戶找不到 X」才是。</li>
+          <li>PRD 鎖定後冒出的新想法，記到模版的「下一階段候選清單」，不回頭塞進本階段——範圍蔓延是時程殺手。</li>
+          <li>驗收標準寫不出可勾選的條目＝需求還沒想清楚，留在本步驟繼續聊，不要帶病往下走。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">PRD 定稿後，對 Claude 說這句進入步驟 1</span><button onclick="cp(this)">複製</button></div>
+    <pre>PRD 已鎖定。開始蓋地基：
+1. 從 PRD 摘 3～5 行，回填 CLAUDE.md 開頭的「專案概要」。
+2. 依產品調性提出 2～3 套 UI 技術組合（CSS 框架＋元件庫＋字體＋icon＋間距），
+   每套做一頁樣張 HTML 放 prototypes/samples/，讓我親眼比較。
+3. 我挑定後，填入 DESIGN_SYSTEM.md 的五項鎖定表＋樣張記錄，tokens.css 骨架對齊選型。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 1 ════════ -->
+<section class="step" id="s1" style="--sc:var(--s1)">
+  <div class="step-head">
+    <span class="step-num">步驟 1</span>
+    <h2>蓋地基（開工準備）</h2>
+    <span class="q">死線：AI 第一次大量動手之前</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">兩件事：把「工作規矩」從模版搬進來（複製就好，不用重寫），然後<b>挑定 UI 的建材</b>（DS v0 選型）——畫面用什麼框架、字體、圖標，現在一次說死。約半小時。</div></div>
+
+  <div class="field"><div class="field-label">細部步驟</div>
+    <div class="field-body">
+      <div class="substeps">
+        <div class="substep"><span class="substep-n">1.1</span>
+          <b class="t">複製模版資料夾</b>
+          <p>複製 模版v2/ 到新專案位置——settings.json、scripts/ 五支腳本、各文件模板一次到位；跑 <span class="file">chmod +x scripts/*.sh</span>，hook 即刻待命。</p></div>
+        <div class="substep"><span class="substep-n">1.X</span>
+          <b class="t">查教訓庫——把過去專案的教訓抄進新專案</b>
+          <p>顧問系統的 lessons/ 存放歷次專案蒸餾的教訓卡。開新專案時挑出適用的卡抄進專案 CLAUDE.md 的「適用教訓」區塊，之後拆單、執行的每個 session 讀 CLAUDE.md 時自然帶著這些教訓，不需額外授權讀取。</p></div>
+        <div class="substep"><span class="substep-n">1.2</span>
+          <b class="t">回填 CLAUDE.md 專案概要</b>
+          <p>從剛鎖定的 PRD 抄 3～5 行（做什麼、給誰用、本階段目標），其餘規矩不動。</p></div>
+        <div class="substep"><span class="substep-n">1.3</span>
+          <b class="t">DS v0 選型</b>
+          <p>看 PRD 定產品調性 → 請 AI 提 2～3 套組合（CSS 框架＋元件庫＋字體＋icon＋間距階梯，各附理由）→ 每套做一頁樣張 HTML（一個按鈕＋一張卡片＋一段文字）→ 你<b>親眼看</b>、挑一套。字體和間距的質感，文字描述傳達不了。</p></div>
+        <div class="substep"><span class="substep-n">1.4</span>
+          <b class="t">填表鎖定</b>
+          <p>選定組合寫進 DESIGN_SYSTEM.md 五項鎖定表＋樣張記錄＋變更記錄第一筆；tokens.css 骨架對齊選型（字體家族、間距階梯填入，品牌色可暫標 TODO）。</p></div>
+        <div class="substep"><span class="substep-n">1.5</span>
+          <b class="t">驗證 hook 生效</b>
+          <p>開一個 Claude Code session，確認開場有 Phase 狀態注入（phase-status 在跑）；請 AI 試寫一個 config/test.ts，確認被阻擋（protect-files 在跑）。測完刪除測試痕跡。</p></div>
+      </div>
+    </div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body">
+      <span class="file">CLAUDE.md</span>（規矩抄模版＋概要從 PRD 回填 3～5 行）<br>
+      <span class="file">architecture.md</span>（目錄骨架）<br>
+      <span class="file">DESIGN_SYSTEM.md</span>（DS v0 五項鎖定＋樣張記錄）<br>
+      <span class="file">tokens.css</span>（骨架，值可先放預設）<br>
+      <span class="file">.claude/settings.json</span>（hook 註冊，<b>隨模版自帶，複製即生效，不需 AI 現場搭建</b>）
+    </div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">
+      <b>CLAUDE.md</b> 必須界定：專案概要（3～5 行，從 PRD 抄）／程式碼命名規範／解耦規則（features 互不 import、shared 不依賴 features）／API 回傳格式／禁止事項清單（含禁用未映射 Tailwind class）。只放「不變的規矩」，階段性內容一律不進來。<br><br>
+      <b>architecture.md</b> 必須界定：目錄樹（含 plans/、docs/features/、prototypes/samples＋screenshots）／程式碼與文檔兩類歸檔判斷規則／依賴方向（禁止反向）／功能模組清單（空表待填）。<br><br>
+      <b>DESIGN_SYSTEM.md（DS v0）</b> 必須界定：五項鎖定的具體值＋各自的「禁止替代品」＋變更規則（要改先問）＋樣張記錄（候選組合、選定理由）。<br><br>
+      <b>tokens.css（骨架）</b> 必須界定：token 分區結構（color／spacing／font／radius／shadow）與語意命名規則，值可暫放預設標 TODO。
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">為什麼要先挑建材？踩過的坑：先做了漂亮 demo、後選技術，結果技術做不出 demo 的效果，成品跟 demo 差很多。DS v0 是「技術選型合約」：prototype 必須用正式版同款建材，demo 就是用「真材料」蓋的，成品保證長一樣。<br><b>用開源元件庫時加查三件事</b>（DESIGN_SYSTEM.md 有表）：跟 CSS 框架相容嗎？有 CDN 版供 prototype 用嗎？主題變數接得上 tokens.css 嗎？</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body"><b class="hooknote on">整套 hook 在本步驟生效</b>，方式是「複製模版」而非「AI 現場搭建」：<br>
+      .claude/settings.json 是<b>專案層級</b>設定（只對本專案生效，不影響全域、不影響其他專案），已預先寫在模版內並註冊五支腳本：
+      <ol class="spec" style="margin-top:10px">
+        <li><span class="file">phase-status.sh</span>　SessionStart：開場注入文件狀態＋plans/ 佇列進度</li>
+        <li><span class="file">protect-files.sh</span>　PreToolUse：強制阻擋 config/、.env、secrets；半保護檔案警告</li>
+        <li><span class="file">validate-tokens.sh</span>　PostToolUse：raw hex／非階梯 px 檢查</li>
+        <li><span class="file">auto-format.sh</span>　PostToolUse：自動 prettier</li>
+        <li><span class="file">stop-review.sh</span>　Stop：AI 回報完成時自動對照任務單（見步驟 5）</li>
+      </ol>
+      <b>為什麼不讓 AI 每次現場搭：</b>重寫一遍花 token 又可能寫錯寫漏（hook 壞了是靜默的，不會報錯）；且「保全系統由被監視者在無監視狀態下安裝」時序不對——先裝好，再讓 AI 進場。
+    </div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">規矩（命名、解耦、禁止事項）跟產品內容無關，從模版直接抄；只有「專案概要」需要等 PRD 出來才回填。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>複製模版後確認 scripts/*.sh 有執行權限（<span class="file">chmod +x scripts/*.sh</span>），沒權限 hook 會靜默失效。</li>
+          <li>1.5 的驗證不能省——hook 壞了不會報錯，等到步驟 5 才發現防護沒開，已經來不及。</li>
+          <li>五項鎖定沒填完（還有 TODO）不准進步驟 2，否則 prototype 又會用到沒鎖定的建材。</li>
+          <li>本步驟不寫任何業務程式碼——地基只有文件和設定。</li>
+          <li>樣張挑選親眼看，不要只看 AI 的文字描述選。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">建材鎖定後，對 Claude 說這句進入步驟 2</span><button onclick="cp(this)">複製</button></div>
+    <pre>設計系統 v0 已鎖定。進入 SDD ⇄ prototype 並行：
+1. 先給我 SDD 草稿：系統架構、API 清單、資料表設計。
+2. 同時做 <em>〔功能名〕</em> 的 prototype，必須用鎖定的建材＋tokens.css，
+   每個畫面要有四種狀態：正常、載入中、沒資料、出錯。
+3. 兩邊互相發現的問題，記進 SDD 的「Prototype 互餵記錄」並同步修改。
+做完 prototype 先給我看，我確認後你再收尾 SDD（含響應速度承接表），
+最後各跑各的鎖定檢查清單。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">複製模版後，對 Claude 說這句查教訓庫</span><button onclick="cp(this)">複製</button></div>
+    <pre>讀 ~/Desktop/程式技術顧問系統/lessons/INDEX.md（路徑依實際位置調整）。
+本專案是「<em>〔一句話：專案類型＋技術棧〕</em>」。請依 INDEX 挑出適用的教訓卡，
+逐張說明為什麼適用；拿不準的先列出來問我。確認後把選中的卡（含 id 與教訓內容）
+抄進本專案 CLAUDE.md 的「適用教訓」區塊。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 2 ════════ -->
+<section class="step" id="s2" style="--sc:var(--s2)">
+  <div class="step-head">
+    <span class="step-num">步驟 2</span>
+    <h2>SDD ⇄ Prototype（並行互改）</h2>
+    <span class="q">怎麼做＋長什麼樣</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">技術設計文件（SDD，工程的「設計圖」）和可以點的網頁原型（prototype，「樣品屋」）<b>同時進行、互相修正</b>。樣品屋讓你提早發現「我要的其實不是這樣」，趁便宜的時候改；也逼設計圖把「載入中、沒資料、出錯」想清楚。節奏：<b>草稿並行 → prototype 先鎖 → SDD 收尾</b>。</div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body"><span class="file">SDD.md</span>（架構、API、Schema、ADR、響應速度承接、互餵記錄）<br><span class="file">prototypes/{功能}.html</span>（互動原型）＋<span class="file">prototypes/screenshots/</span>（兩視口截圖）</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">
+      <b>SDD.md</b> 必須界定：系統架構圖／技術選型＋理由／API 清單（每支含成功、失敗、<b>空資料</b>三態 schema 與錯誤碼）／資料 Schema（欄位、型別、索引）／至少 1 個 ADR（決策背景、選項比較、結論）／模組職責邊界／<b>響應速度承接表</b>（PRD 每條速度期望 → 技術指標 → 實作手段 → 驗證方式）／<b>Prototype 互餵記錄</b>／未解問題清單（不確定的列出來，不假裝已解決）。進階章節（部署、Rate Limit、SLA 等）選填，不適用直接跳過。<br><br>
+      <b>prototype</b> 必須界定：每個主畫面的<b>四種狀態</b>（正常、loading、空資料、錯誤）／關鍵互動行為／兩視口版面（1440×900、375×812）＋截圖存檔。所有顏色間距字體 icon 來自 DS v0＋tokens.css。
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">prototype 發現的狀態（loading、空資料、錯誤）回頭餵給 SDD 的 API 設計；SDD 發現不可行的互動回頭改 prototype。你的角色：盯著樣品屋看——順不順手、缺不缺畫面、錯誤訊息長怎樣，現在改最便宜。<br><br>
+      <b>Prototype 硬規則：</b>必須用 DS v0 鎖定建材＋引入 tokens.css；Tailwind 走 inline config 映射（DESIGN_SYSTEM.md 有範例），禁止 raw hex、非階梯間距、未映射的預設 class。<br><br>
+      <b>用外部 UI 工具（v0.dev、Figma Make 等）做 demo 時：</b>demo 只當草稿 → AI 反向提取顏色間距填入 tokens.css → 用鎖定建材 token 化重寫成正式 prototype → 並排比對通過才算數。Claude design 在 Claude Code 內跑、讀得到規範，生成前餵入 DS v0 約束即可直接合規。</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="on">protect-files、validate-tokens、auto-format 自此開始實際發揮作用</span>（AI 開始大量寫檔）。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">定稿標準：拿到 SDD＋prototype，不需要再問任何問題就知道怎麼做、長什麼樣。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li><b>「視覺真相來源」必須是用正式建材做的那份 prototype，絕不能是外部工具的原始輸出</b>——原始輸出裡藏著正式技術做不出來的東西。</li>
+          <li>不在 SDD 層解決 PRD 沒定義清楚的需求——發現需求模糊，回步驟 0 改 PRD，不要在技術文件裡偷偷補需求。</li>
+          <li>不確定的技術點寫進 SDD「未解問題」清單，不假裝已解決——假裝的代價在步驟 5 加倍償還。</li>
+          <li>prototype 不是示意圖，是 production UI 的真相來源——「差不多就好」會讓步驟 5 的視覺驗收全面失準。</li>
+          <li>每個重要技術決策都要留 ADR——三個月後沒人記得「當初為什麼選 A 不選 B」。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">兩份都定稿後，對 Claude 說這句進入步驟 3</span><button onclick="cp(this)">複製</button></div>
+    <pre>prototype 和 SDD 都定稿了。執行 DS v1 token 造冊：
+掃描 prototype 實際用到的顏色、字級、間距、陰影，回填 tokens.css 並清掉 TODO。
+每個值判斷：合理的新 token 收進冊子；prototype 偷懶寫死的，
+改回既有 token 並同步修 prototype。建材若有變動，登記 DESIGN_SYSTEM.md 變更記錄。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 3 ════════ -->
+<section class="step" id="s3" style="--sc:var(--s3)">
+  <div class="step-head">
+    <span class="step-num">步驟 3</span>
+    <h2>DS v1（token 登記造冊）</h2>
+    <span class="q">視覺規則定稿，十幾分鐘</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">樣品屋做完，現在知道實際用了哪些顏色、字級、間距——把它們正式登記進 <span class="file">tokens.css</span> 這本「設計值帳本」，清掉 TODO。之後寫正式程式只准用帳本裡的值，不准自己發明。</div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body">更新 <span class="file">tokens.css</span>；五項鎖定若有變更，登記 <span class="file">DESIGN_SYSTEM.md</span> 變更記錄。</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">
+      <b>tokens.css（v1 補齊後）</b> 必須界定：每個 token 用<b>語意命名</b>（--color-text-muted，禁止 --color-gray-2 這類描述命名）／無孤兒值（每個 token 至少被 prototype 用到一次）／無 TODO 殘留。<br><br>
+      <b>DESIGN_SYSTEM.md 變更記錄</b> 必須界定：日期、變更內容、原因、決策人——五項鎖定的任何變動都要留痕。
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">逐值判斷：「合理的新 token」→ 收進 tokens.css；「prototype 偷懶寫死的值」→ 改用既有 token，prototype 同步修。完成後 tokens.css 成為視覺唯一真相。</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="on">validate-tokens 持續把關</span>。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">走「外部 demo 反向提取」路線的話，這步在步驟 2 已完成，跳過。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>不把 prototype 偷懶寫死的值「合理化」進 tokens.css——污染進去的值會被後面所有功能引用，越晚清越貴。</li>
+          <li>v0 五項鎖定的任何變更（換字體、加 icon set）必須先經用戶同意＋登記變更記錄，不能順手改。</li>
+          <li>prototype 與 production 必須共用<b>同一份</b> tokens.css——禁止複製一份各自演化。</li>
+          <li>跳過這步直接進步驟 4 的下場：production 一邊寫一邊發明新顏色，設計系統破功。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">造冊完成後，對 Claude 說這句進入步驟 4（建議開新對話）</span><button onclick="cp(this)">複製</button></div>
+    <pre>文件都齊了，開始拆單。
+讀 PRD、SDD、prototype、DESIGN_SYSTEM.md、architecture.md，
+照 plans-template.md 的格式把這個階段拆成任務單，按依賴順序編號放進 plans/。
+要求：每張單把需要的規格「直接抄進去」（資料表、API 格式、畫面對應區塊與狀態），
+不准寫「詳見 SDD」。可參考示範單 plans-example-002-login-api.md 的寫法。
+拆完先列任務清單和依賴順序給我過目，再寫單子。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 4 ════════ -->
+<section class="step" id="s4" style="--sc:var(--s4)">
+  <div class="step-head">
+    <span class="step-num">步驟 4</span>
+    <h2>拆單子（plans/）</h2>
+    <span class="q">唯一一次「貴」的規劃 session</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">開一個「規劃對話」，讓 AI 把所有文件讀一遍（<b>整個流程就這麼一次</b>），把這個階段拆成一疊任務單放進 <span class="file">plans/</span>。每張單都要「自帶便當」——做這個任務需要知道的東西全抄在單子上。拆完即關閉對話。</div></div>
+
+  <div class="field"><div class="field-label">細部步驟</div>
+    <div class="field-body">
+      <div class="substeps">
+        <div class="substep"><span class="substep-n">4.1</span>
+          <b class="t">開全新「規劃對話」</b>
+          <p>讓 AI 讀 PRD＋SDD＋prototype＋DESIGN_SYSTEM＋architecture.md（這是唯一允許全讀的場合）。</p></div>
+        <div class="substep"><span class="substep-n">4.2</span>
+          <b class="t">列任務清單、排依賴</b>
+          <p>拆法二選一或混用——<b>A 由裡到外</b>：001 資料層 → 002 API → 003 畫面 → 004 串接（適合有後端的功能）；<b>B 一畫面一單</b>：001 登入頁 → 002 註冊頁（適合畫面為主的產品）。畫出誰依賴誰。</p></div>
+        <div class="substep"><span class="substep-n">4.3</span>
+          <b class="t">粒度檢查</b>
+          <p>每張單問兩個問題——「一個對話做得完嗎？」「能獨立驗收嗎？」太大就拆、太小就併。</p></div>
+        <div class="substep"><span class="substep-n">4.4</span>
+          <b class="t">逐張寫便當</b>
+          <p>照 plans-template.md 六區塊填寫，規格從 SDD 直接抄入（schema 貼上、API 格式貼上），UI 單指明 prototype 哪個區塊＋涉及狀態＋容忍度。</p></div>
+        <div class="substep"><span class="substep-n">4.5</span>
+          <b class="t">自檢</b>
+          <p>抽 1～2 張單模擬問「執行 AI 只看這張單＋CLAUDE.md，做得出來嗎？」——凡是需要回頭翻 SDD 才能回答的，把答案補抄進單子。</p></div>
+        <div class="substep"><span class="substep-n">4.6</span>
+          <b class="t">收尾</b>
+          <p>單子按依賴順序編號存入 plans/，關閉規劃對話（它的任務到此結束）。</p></div>
+      </div>
+    </div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body"><span class="file">plans/001-xxx.md ～ plans/00N-xxx.md</span>（按依賴順序編號）。模版：<span class="file">plans-template.md</span>；填寫範例：<span class="file">plans-example-002-login-api.md</span>。</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">每張 plan 必須界定六個區塊（外加任務資訊表：編號／依賴／狀態）：
+      <ol class="spec">
+        <li><b>背景 WHY</b>——兩三句：這張單子在整個功能裡的位置</li>
+        <li><b>規格內嵌</b>——schema、API 格式、效能要求從 SDD <b>直接抄入</b>，禁止寫「詳見 SDD」</li>
+        <li><b>視覺真相來源</b>——prototype 路徑＋對應區塊＋涉及狀態（四態勾選）＋偏離容忍度；無 UI 寫 N/A</li>
+        <li><b>DONE WHEN</b>——Gherkin 場景（Given-When-Then），每條可直接翻成測試＋通用 DoD 九條</li>
+        <li><b>CONSTRAINTS</b>——不准碰的檔案與範圍＋需修改檔案清單</li>
+        <li><b>執行紀錄</b>——四個固定欄位空欄，留給執行 AI 填</li>
+      </ol>
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">執行 AI 之後只讀單子，不回頭讀 PRD/SDD。便當沒帶齊，執行 session 就得回頭翻大文件，省 token 的設計就破功。</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="off">暫無</span>——規劃對話不動程式碼。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">粒度原則：一張單子＝一個對話做得完、驗得了。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>禁止在單子裡寫「詳見 SDD」「參考 PRD」——出現一次，執行 session 就貴一次。</li>
+          <li>有 UI 的單子「視覺真相來源」必填，否則執行 AI 自由發揮，做出來跟 prototype 對不上。</li>
+          <li>編號即執行順序——後面的單可以依賴前面的單，反向不行；發現反向依賴代表 4.2 排序錯了，回頭重排。</li>
+          <li>規劃對話只產出單子、不寫程式碼——忍住「順便做掉第一張」的衝動，那是步驟 5 的事。</li>
+          <li>一張單只放一個任務——多任務塞一張，出錯時無法定位是哪個任務造成的。</li>
+          <li>CONSTRAINTS 寫「不准碰什麼」要具體到目錄／檔案，「不要亂改」這種寫法等於沒寫。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">執行每一張單（每張都開「全新對話」貼這句）</span><button onclick="cp(this)">複製</button></div>
+    <pre>執行 plans/<em>001-〔任務名〕</em>.md，先把單子的「狀態」改為「進行中」。
+只准讀：CLAUDE.md、這張單、單裡列出的目標檔案。不要讀 PRD 或 SDD。
+做完要：測試全綠、完成標準逐項打勾、執行紀錄四項填好，才回報完成。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 5 ════════ -->
+<section class="step" id="s5" style="--sc:var(--s5)">
+  <div class="step-head">
+    <span class="step-num">步驟 5</span>
+    <h2>逐張執行＋逐張驗收</h2>
+    <span class="q">AI 動手，你驗收</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">AI 照單施工，你負責驗收與導航。固定節奏：<b>開新對話 → AI 照單做 → AI 自己測過 → 你驗收 → 過了才開下一張</b>。你的角色從「想」變成「驗」。</div></div>
+
+  <div class="field"><div class="field-label">細部步驟</div>
+    <div class="field-body">每張單子跑一輪以下循環：
+      <div class="substeps" style="margin-top:10px">
+        <div class="substep"><span class="substep-n">5.1</span>
+          <b class="t">開全新對話</b>
+          <p>指定本次任務：「執行 plans/00X-xxx.md」（單子狀態改「進行中」）。</p></div>
+        <div class="substep"><span class="substep-n">5.2</span>
+          <b class="t">AI 讀取</b>
+          <p>CLAUDE.md＋該 plan＋plan 列出的目標檔案。<b>不讀 PRD/SDD</b>（需要的內容已抄在單子裡）。</p></div>
+        <div class="substep"><span class="substep-n">5.3</span>
+          <b class="t">AI 動手實作</b>
+          <p>hook 同步監督：protect-files 擋越界、validate-tokens 查違規、auto-format 排版。</p></div>
+        <div class="substep"><span class="substep-n">5.4</span>
+          <b class="t">AI 自測</b>
+          <p>DONE WHEN 每個 Gherkin 場景對應的測試全綠；token 合規無警告。沒過就修，修到過才往下。</p></div>
+        <div class="substep"><span class="substep-n">5.5</span>
+          <b class="t">AI 填執行紀錄</b>
+          <p>實際改的檔案清單／偏離說明／測試結果／遺留問題，四項缺一不可。<b>AI 喊完成時 stop-review 會自動查：沒勾完、沒填完 → 直接打回去繼續做。</b></p></div>
+        <div class="substep"><span class="substep-n">5.6</span>
+          <b class="t">你驗收</b>
+          <p>對照 DONE WHEN 逐條勾；UI 單加開瀏覽器，與 prototype 並排比對（顏色、間距、字體、icon）。</p></div>
+        <div class="substep"><span class="substep-n">5.7</span>
+          <b class="t">分流</b>
+          <p>通過 → 單子移入 plans/done/、關閉對話、開下一張（回 5.1）；不通過 → 明確指出「哪一條不符、差在哪」，AI 修正後回 5.4。</p></div>
+      </div>
+    </div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body">各 plan 的<b>「執行紀錄」</b>區塊（AI 填寫）。</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">執行紀錄必須界定：
+      <ol class="spec">
+        <li><b>實際修改的檔案清單</b>——與 plan 預期清單比對</li>
+        <li><b>偏離說明</b>——動了清單外的檔案？為什麼？無偏離寫「無」</li>
+        <li><b>測試結果</b>——DONE WHEN 各場景的勾選狀態</li>
+        <li><b>遺留問題</b>——發現但不屬於本單範圍的事，記下來不處理</li>
+      </ol>
+      寫給「下一個 AI session」看——它只能靠這份紀錄知道發生過什麼。
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">你的角色不是寫程式，是<b>驗收</b>和<b>導航</b>：發現設計問題 → 回 SDD 或 prototype 修；發現新需求 → 回 PRD 加。<b>不在執行對話裡解決</b>，改完文件需要的話補一張新單子。</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body"><span class="hooknote on">全套五支 hook 運作中</span>：protect-files 擋越界、validate-tokens 查違規、auto-format 自動排版、phase-status 每次開場報佇列進度，以及——<br>
+    <b>stop-review.sh（Stop 審查）</b>：AI 回報完成的那一刻，自動檢查 plans/ 中「進行中」的單；DONE WHEN 有未勾選項<b>或</b>執行紀錄仍是佔位文字 → 強制繼續工作。真的卡住（需要你決策）時，AI 應把單子狀態改回「待執行」並說明卡點。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">驗收看 DONE WHEN，不是看「有沒有跑起來」。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>一張單一對話，禁止在同一對話連做兩張——對話越長越貴，且出錯無法定位是哪張單造成的。</li>
+          <li>修正超過約 3 輪還不過 → 關掉對話，開新對話重做這張單（必要時先把單子寫得更細）——繼續在長對話裡修，比重來更貴、也更容易越修越歪。</li>
+          <li>UI 對不上 prototype 不放水——這次放 4px，下次放顏色，三張單之後整個 UI 走樣。</li>
+          <li>執行紀錄沒填完整不算完成——它是下一個 session 唯一的記憶。</li>
+          <li>驗收回饋要具體：「第 2 條 Scenario 的錯誤訊息洩漏了帳號資訊」，不要只說「不對，再修」。</li>
+          <li>中途冒出的新需求／設計問題記下來回文件改，執行對話只做單子上的事。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">驗收不通過時，回饋要具體（範例）</span><button onclick="cp(this)">複製</button></div>
+    <pre>驗收不通過。Scenario 2：<em>〔具體說差在哪，例：帳號不存在和密碼錯誤的訊息不一樣，
+洩漏了帳號是否存在〕</em>。請修正後重跑測試再回報。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">全部單子做完後，對 Claude 說這句進入步驟 6</span><button onclick="cp(this)">複製</button></div>
+    <pre>所有任務單都驗收完了。進行階段驗收：
+1. 對照 PRD 的驗收清單逐條檢查，每條記下「怎麼驗證的」。
+2. 對照 PRD 的「響應速度期望」實測一遍，不是憑感覺。
+3. 沒達標的列出來，附差距和你建議的處理方式（修／列為已知問題／砍掉）。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 6 ════════ -->
+<section class="step" id="s6" style="--sc:var(--s6)">
+  <div class="step-head">
+    <span class="step-num">步驟 6</span>
+    <h2>階段驗收</h2>
+    <span class="q">是不是當初想要的？</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">單張驗收看的是「這個任務做對沒」；現在拉遠看整體：「<b>整個功能是不是我當初想要的</b>」。對照物是 PRD 和 prototype，不是 AI 的回報。</div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body">無新文檔（勾 PRD 驗收清單）。</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">在 PRD 驗收清單上必須留下：每條標準的<b>勾選結果＋驗證方式</b>（怎麼測的、誰測的）；未達標項目記「差距＋處理決定」（修／降級為已知問題／砍掉），不能無聲跳過。</div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">四層驗收：
+      <ol class="spec">
+        <li><b>功能</b>——對照 PRD 驗收標準逐條勾</li>
+        <li><b>視覺</b>——完整流程走一遍，與 prototype 1:1 比對</li>
+        <li><b>技術</b>——對照 SDD 響應速度承接表與非功能需求，實際量測</li>
+        <li><b>用戶</b>——找真實的人走完核心流程，對照 PRD 成功指標</li>
+      </ol>
+    </div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="off">暫無</span>。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">未達標回對應步驟修，不算完成。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>對照物是 PRD 與 prototype，不是「AI 說它做完了」——AI 的回報只是線索，不是證據。</li>
+          <li>視覺驗收要走「完整流程」，不是逐頁截圖——很多問題（跳轉、狀態殘留）只在流程串起來時出現。</li>
+          <li>四層裡最常被偷懶的是「用戶驗收」——找一個沒參與開發的人實際操作，比你自己點一百遍有用。</li>
+          <li>未達標項目必須留下「差距＋處理決定」的記錄，無聲跳過＝下一階段踩同一個坑。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">驗收通過後，對 Claude 說這句進入步驟 7</span><button onclick="cp(this)">複製</button></div>
+    <pre>階段驗收通過，執行封存：
+1. PRD、SDD、prototype 移到 docs/features/<em>01-〔功能名〕</em>/。
+2. 完成的任務單移到 plans/done/（連同執行紀錄，不要刪）。
+3. 更新 architecture.md：功能模組清單、目錄樹、重要檔案索引三處對齊現況。
+4. 過程中有發現該立的新規矩，列出來給我決定要不要加進 CLAUDE.md。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 7 ════════ -->
+<section class="step" id="s7" style="--sc:var(--s7)">
+  <div class="step-head">
+    <span class="step-num">步驟 7</span>
+    <h2>封存歸檔</h2>
+    <span class="q">為下一階段鋪路</span>
+  </div>
+
+  <div class="field"><div class="field-label">內容</div>
+    <div class="field-body">結案的卷宗進檔案室。約十分鐘，最容易被偷懶跳過的一步——但它正是「階段二不用重讀全部文件」的解法。</div></div>
+
+  <div class="field"><div class="field-label">細部步驟</div>
+    <div class="field-body">
+      <div class="substeps">
+        <div class="substep"><span class="substep-n">7.1</span>
+          <b class="t">回饋顧問系統——寫覆盤、蒸餾教訓卡</b>
+          <p>專案的踩坑經驗是顧問系統最重要的資產。收案時寫一份完整覆盤進 cases/，再從中蒸餾「換個專案還會再犯」的教訓成教訓卡進 lessons/。這一步讓流程閉環：下個專案在步驟 1 就會帶著這些教訓上工。</p></div>
+      </div>
+    </div></div>
+
+  <div class="field"><div class="field-label">建立文檔</div>
+    <div class="field-body">移動：PRD／SDD／prototype → <span class="file">docs/features/{編號-功能名}/</span>；完成單 → <span class="file">plans/done/</span><br>更新：<span class="file">architecture.md</span>（功能模組清單＋目錄樹＋重要檔案索引）</div></div>
+
+  <div class="field"><div class="field-label">文檔內容規範</div>
+    <div class="field-body">
+      <b>architecture.md 更新</b>必須界定：功能模組清單補一列（模組名、路徑、一句話功能說明）／目錄樹與實際結構一致／重要新檔案進「重要檔案索引」。<br><br>
+      <b>封存結構</b>：docs/features/{兩位數編號-功能名}/ 內含該階段的 PRD、SDD、prototype；plans/done/ 保留完成單據（含執行紀錄，是最有價值的歷史）。
+    </div></div>
+
+  <div class="field"><div class="field-label">說明</div>
+    <div class="field-body">封存後，「現況」完整活在三個地方：程式碼本身、architecture.md（有哪些模組）、tokens.css（視覺長怎樣）。下一階段 AI 要了解現有系統，讀這三樣＋程式碼，不重讀舊 PRD——舊文件會過期，程式碼不會騙人。</div></div>
+
+  <div class="field"><div class="field-label">Hook 搭建</div>
+    <div class="field-body hooknote"><span class="off">暫無</span>。phase-status 開場簡報會提醒「已完成但未歸檔」的單。</div></div>
+
+  <div class="field"><div class="field-label">備註</div>
+    <div class="field-body">階段二：回步驟 0 寫增量 PRD，跳過步驟 1（地基已在，只更新概要的「目前進度」一行），從步驟 2 繼續循環。
+      <div class="callout"><div class="callout-label">注意事項</div>
+        <ul>
+          <li>這步最容易被偷懶跳過——代價在階段二付：根目錄新舊文件混雜，AI 分不清哪份是現行的。</li>
+          <li>architecture.md 沒更新＝下一階段 AI 對「現在有什麼」的認知是錯的，歸檔位置會放錯。</li>
+          <li>過程中發現的新規矩 → 提議寫進 CLAUDE.md，但須經用戶同意，AI 不自行修改。</li>
+          <li>plans/done/ 的執行紀錄是最有價值的歷史（出問題回頭查「當初怎麼做的」全靠它），不要刪。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">開始第二階段（回到步驟 0，開新對話）</span><button onclick="cp(this)">複製</button></div>
+    <pre>開始第二階段。基於第一階段的 <em>〔功能〕</em>（已封存），我想做 <em>〔新需求，
+可從上一份 PRD 的「下一階段候選清單」挑〕</em>。
+寫一份新的增量 PRD：只寫新功能，開頭一句帶過第一階段即可，不用重讀舊文件。
+需要了解現有系統時，看 architecture.md 和程式碼。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">封存收尾時，對 Claude 說這句回饋顧問系統</span><button onclick="cp(this)">複製</button></div>
+    <pre>專案收尾，請幫我做覆盤回饋（顧問系統路徑：~/Desktop/程式技術顧問系統/，依實際位置調整）：
+1. 先讀專案的 NOTES.md（踩坑隨手記）與各任務單執行紀錄，照 cases/_TEMPLATE-覆盤.md 的格式逐一跟我確認踩過的坑，每個坑追問到根因
+2. 寫好覆盤存進 cases/，並更新 cases/INDEX.md
+3. 從踩坑清單蒸餾教訓卡（只蒸餾換個專案還會再犯的），照 lessons/_TEMPLATE-教訓卡.md 寫，先給我過目再存檔
+4. 檢查與既有教訓卡是否重複，重複就建議併卡
+5. 更新 lessons/INDEX.md</pre>
+  </div>
+</section>
+
+<!-- ════════ APPENDICES ════════ -->
+<h2 class="h-sec" id="appA">附錄 A｜Session 操作守則</h2>
+<p class="h-sec-sub">省 token 的關鍵紀律：哪種對話，准讀什麼。</p>
+<table>
+<tr><th>Session 類型</th><th>做什麼</th><th>准讀什麼</th><th>成本</th></tr>
+<tr><td><b>討論</b>（步驟 0、2）</td><td>梳理需求、設計來回</td><td>當前階段文件</td><td>中</td></tr>
+<tr><td><b>規劃</b>（步驟 4）</td><td>讀全部 → 產出一疊 plans</td><td>全部文件</td><td>貴，每階段一次</td></tr>
+<tr><td><b>執行</b>（步驟 5）</td><td>做一張單子，做完關閉</td><td>CLAUDE.md＋該 plan＋目標程式碼</td><td>小且固定 × N</td></tr>
+<tr><td><b>驗收</b>（步驟 5、6）</td><td>對照 DONE WHEN／prototype 勾選</td><td>plan＋測試結果</td><td>小</td></tr>
+</table>
+<div class="law">鐵律——不要在同一個對話從規劃一路做到上線：對話越長越貴，AI 越容易忘記前面的規矩。</div>
+
+<h2 class="h-sec" id="appB">附錄 B｜步驟總覽表</h2>
+<p class="h-sec-sub">一頁速查。</p>
+<table>
+<tr><th>步驟</th><th>內容</th><th>建立文檔</th><th>Hook</th><th>一句話備註</th></tr>
+<tr><td><b>0</b> 需求探索</td><td>聊出要做什麼（含響應速度）</td><td>PRD.md</td><td>—</td><td>沒鎖定不往下走</td></tr>
+<tr><td><b>1</b> 蓋地基</td><td>複製模版＋DS v0 選型</td><td>CLAUDE.md／architecture.md／DESIGN_SYSTEM.md／tokens.css／settings.json</td><td>五支隨模版自帶，複製即生效</td><td>半小時，動手前的死線</td></tr>
+<tr><td><b>2</b> SDD⇄Proto</td><td>怎麼做＋長什麼樣</td><td>SDD.md／prototypes/*.html＋截圖</td><td>防護開始生效</td><td>prototype 用正式建材做</td></tr>
+<tr><td><b>3</b> DS v1</td><td>設計值造冊</td><td>tokens.css 更新</td><td>validate-tokens</td><td>之後禁止發明新值</td></tr>
+<tr><td><b>4</b> 拆單子</td><td>翻譯成自帶便當的任務單</td><td>plans/001~N.md</td><td>—</td><td>唯一一次貴 session</td></tr>
+<tr><td><b>5</b> 逐張執行</td><td>AI 做、你驗</td><td>各 plan 執行紀錄</td><td>全套五支運作（含 Stop 審查）</td><td>一張一對話，過了才下一張</td></tr>
+<tr><td><b>6</b> 階段驗收</td><td>對照當初想要的</td><td>—</td><td>—</td><td>功能／視覺／技術／用戶四層</td></tr>
+<tr><td><b>7</b> 封存</td><td>歸檔＋更新現況</td><td>docs/features/ 移入；architecture.md 更新</td><td>phase-status 提醒未歸檔單</td><td>階段二跳過步驟 1</td></tr>
+</table>
+
+<h2 class="h-sec" id="appC">附錄 C｜Prompt 速查表</h2>
+<p class="h-sec-sub">整個流程的開場白，照順序排好（完整版在各步驟末的卡片）。</p>
+<table>
+<tr><th>時機</th><th>對 Claude 說</th></tr>
+<tr><td>專案第一句話</td><td>「我想做一個〔構想〕。先跟我討論需求……先不要談技術。最後照 PRD.md 模版寫成 PRD。」</td></tr>
+<tr><td>PRD 定稿 → 步驟 1</td><td>「PRD 已鎖定。開始蓋地基：回填專案概要、提 2~3 套 UI 建材組合做樣張給我挑、鎖定後填表。」</td></tr>
+<tr><td>步驟 1 內：查教訓庫</td><td>「讀 lessons/INDEX.md，本專案是〔一句話：類型＋技術棧〕，挑出適用教訓卡逐張說明為什麼適用，確認後抄進 CLAUDE.md『適用教訓』區塊。」</td></tr>
+<tr><td>建材鎖定 → 步驟 2</td><td>「設計系統 v0 已鎖定。SDD 草稿和〔功能〕prototype 並行，畫面含四態，互相發現的問題記互餵記錄。」</td></tr>
+<tr><td>原型定稿 → 步驟 3</td><td>「prototype 定稿。掃描實際用到的設計值回填 tokens.css，清 TODO，偷懶值改回既有 token。」</td></tr>
+<tr><td>文件齊 → 步驟 4（新對話）</td><td>「開始拆單。讀全部文件，照 plans-template.md 拆任務單進 plans/，規格直接抄入，先列清單給我過目。」</td></tr>
+<tr><td>執行每張單（各開新對話）</td><td>「執行 plans/00X，狀態改進行中。只准讀 CLAUDE.md、這張單、目標檔案。測試全綠、勾完、紀錄填好才回報。」</td></tr>
+<tr><td>驗收不通過</td><td>「驗收不通過。Scenario X：〔具體差異〕。修正後重跑測試再回報。」</td></tr>
+<tr><td>全部完成 → 步驟 6</td><td>「進行階段驗收：對照 PRD 清單逐條驗、速度實測、未達標列差距與建議。」</td></tr>
+<tr><td>驗收通過 → 步驟 7</td><td>「執行封存：文件進 docs/features/、完成單進 plans/done/、architecture.md 三處對齊現況。」</td></tr>
+<tr><td>步驟 7 內：回饋顧問系統</td><td>「專案收尾，做覆盤回饋：先讀 NOTES.md 與執行紀錄確認踩過的坑追根因、寫進 cases/、蒸餾教訓卡進 lessons/、查重複、更新兩份 INDEX.md。」</td></tr>
+<tr><td>第二階段開始</td><td>「基於第一階段的〔功能〕，我想做〔新需求〕。寫增量 PRD，不重讀舊文件。」</td></tr>
+</table>
+
+<h2 class="h-sec" id="appD">附錄 D｜版本變更記錄</h2>
+<table>
+<tr><th>版本</th><th>變更</th><th>原因</th></tr>
+<tr><td><b>v1</b></td><td>初版手冊：八步驟、各步驟六欄位（內容／建立文檔／文檔內容規範／說明／Hook／備註＋注意事項）、細部步驟時間軸</td><td>—</td></tr>
+<tr><td><b>v2</b></td><td>白話精簡版＋10 個可複製的 Prompt 卡片＋速查表（欄位細節從簡）</td><td>降低閱讀門檻、補步驟間的銜接話術</td></tr>
+<tr><td><b>v3（本版）</b></td><td>① 合併 v1 完整欄位＋v2 白話語感與全部 Prompt 卡片；② Hook 更新為五支（stop-review.sh 已實作並通過乾跑測試）；③ 步驟 0 規範補「響應速度」第 8 條；④ 各處對齊模版v2（plans-template、示範單、樣張記錄、Tailwind 映射規則）；⑤ 原「待決事項」全部結案，改為附錄 E 決議記錄</td><td>v2 為了易讀砍掉的細節（文檔內容規範等）實務上需要；模版v2 已完工，手冊與模版必須說同一套話</td></tr>
+<tr><td><b>2026-07-02</b></td><td>步驟 1 新增「查教訓庫」、步驟 7 新增「回饋顧問系統」掛接點，連接根目錄 cases/（專案覆盤）與 lessons/（教訓卡）案例庫。附錄 C 同步新增兩張 prompt 卡；模版新增 NOTES.md 踩坑隨手記。</td><td>—</td></tr>
+</table>
+
+<h2 class="h-sec" id="appE">附錄 E｜決議記錄（原待決事項）</h2>
+<table>
+<tr><th>#</th><th>事項</th><th>決議</th><th>落點</th></tr>
+<tr><td>1</td><td>拆單粒度的範例寫法</td><td>A、B 兩種都寫入（由裡到外／一畫面一單，可混用）</td><td>plans-template.md 開頭指引＋本手冊 4.2</td></tr>
+<tr><td>2</td><td>Stop hook 自我審查腳本</td><td>採 A：補腳本</td><td>scripts/stop-review.sh（已寫＋乾跑測試通過）</td></tr>
+<tr><td>3</td><td>手冊與模版內 WORKFLOW.md 的關係</td><td>忽略（不維護 WORKFLOW.md，本手冊為流程唯一來源）</td><td>模版v2 不含 WORKFLOW.md</td></tr>
+<tr><td>4</td><td>UI 視覺驗收方式</td><td>暫採人工並排比對；Playwright 自動截圖比對列為未來選項</td><td>本手冊 5.6</td></tr>
+</table>
+
+<footer>AI 協作開發工作流程手冊 · v3.0 · 搭配 模版v2/ 使用</footer>
+
+</main>
+</div>
+
+<script>
+function cp(btn){
+  const pre = btn.closest('.prompt').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    const t = btn.textContent; btn.textContent = '已複製 ✓';
+    setTimeout(()=>{ btn.textContent = t; }, 1500);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作流程案例：萊廷照明 內部業務查詢系統（手冊 v3 實戰推演）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#FAF9F7; --paper-2:#F3F1ED; --ink:#1C1B1A; --ink-2:#57534E;
+  --ink-3:#8A857E; --line:#E2DED8; --line-2:#CFC9C1;
+  --accent:#C8602A; --accent-deep:#A04A20; --accent-wash:#FDF4EE;
+  --s0:oklch(50% .05 240); --s1:oklch(52% .13 230); --s2:oklch(50% .15 290);
+  --s3:oklch(58% .12 75);  --s4:oklch(52% .13 155); --s5:oklch(54% .16 25);
+  --s6:oklch(52% .10 195); --s7:oklch(48% .07 260);
+  --serif:"Noto Serif TC",serif; --sans:"Noto Sans TC",sans-serif;
+  --mono:"JetBrains Mono","SF Mono",monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.85;text-wrap:pretty}
+
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1240px;margin:0 auto}
+@media (max-width:960px){.shell{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:48px 20px 48px 32px;border-right:1px solid var(--line)}
+.toc-brand{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:24px}
+.toc-group{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin:22px 0 8px}
+.toc a{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-2);text-decoration:none;padding:4.5px 8px;border-radius:6px;line-height:1.4}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transform:translateY(-1px)}
+.main{padding:64px 56px 120px;max-width:900px}
+@media (max-width:960px){.main{padding:40px 20px 80px}}
+
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+h1{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;letter-spacing:.01em}
+.cover-sub{margin-top:16px;color:var(--ink-2);font-size:15px;max-width:640px}
+.cover-meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.cover-meta div{padding:12px 20px;border-right:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.cover-meta div:last-child{border-right:none}
+.cover-meta b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.principle{margin-top:36px;padding:26px 30px;background:var(--accent-wash);border:1px solid oklch(75% .08 50/.5);border-radius:12px}
+.principle p{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.85;color:var(--accent-deep)}
+
+.h-sec{font-family:var(--serif);font-weight:700;font-size:22px;margin:72px 0 6px;padding-top:24px;border-top:1px solid var(--line-2)}
+.h-sec-sub{color:var(--ink-3);font-size:13px;margin-bottom:26px}
+
+.step{margin-top:72px}
+.step-head{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:3px solid var(--sc,var(--ink))}
+.step-num{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.1em;color:#fff;background:var(--sc,var(--ink));padding:5px 12px;border-radius:7px;white-space:nowrap}
+.step-head h2{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1.3}
+.step-head .q{margin-left:auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+@media (max-width:700px){.step-head{flex-wrap:wrap}.step-head .q{margin-left:0;width:100%}}
+
+.field{display:grid;grid-template-columns:130px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+@media (max-width:700px){.field{grid-template-columns:1fr;gap:6px;padding:16px 0}}
+.field-label{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-top:5px;line-height:1.6}
+.field-body{font-size:14.5px;color:var(--ink)}
+.field-body b{font-weight:700}
+.field-body .file{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.field-body ol.spec{margin:6px 0 0 2px;list-style:none;counter-reset:spec}
+.field-body ol.spec li{counter-increment:spec;position:relative;padding-left:34px;margin-bottom:8px}
+.field-body ol.spec li::before{content:counter(spec);position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line-2);font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;justify-content:center;line-height:1}
+
+.callout{margin-top:14px;border-radius:10px;padding:16px 20px 16px 18px;background:oklch(97% .015 60);border:1px solid oklch(88% .05 60);border-left:4px solid var(--accent)}
+.callout-label{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:8px}
+.callout ul{list-style:none}
+.callout li{position:relative;padding-left:18px;font-size:13.5px;margin-bottom:7px;color:var(--ink)}
+.callout li:last-child{margin-bottom:0}
+.callout li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:2px;background:var(--accent)}
+
+.prompt{margin-top:26px;border-radius:12px;overflow:hidden;border:1px solid var(--ink)}
+.prompt-head{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);padding:9px 16px}
+.prompt-head .pl{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.prompt-head .pt{font-size:12.5px;opacity:.75}
+.prompt-head button{margin-left:auto;font-family:var(--mono);font-size:11px;background:transparent;color:var(--paper);border:1px solid oklch(100% 0 0/.35);border-radius:6px;padding:3px 12px;cursor:pointer}
+.prompt-head button:hover{background:oklch(100% 0 0/.12)}
+.prompt pre{background:#23211F;color:#EDE9E3;padding:16px 20px;font-family:var(--mono);font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.prompt pre em{color:#E8A87C;font-style:normal}
+
+.doc{margin-top:18px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff}
+.doc-head{display:flex;align-items:center;gap:10px;background:var(--paper-2);border-bottom:1px solid var(--line);padding:8px 16px}
+.doc-head .dl{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.doc-head .dt{font-size:12.5px;color:var(--ink-3)}
+.doc pre{padding:16px 20px;font-family:var(--mono);font-size:12.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.doc pre b{color:var(--accent-deep)}
+
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px;border-style:hidden;box-shadow:0 0 0 1px var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+th,td{border:1px solid var(--line);padding:11px 16px;text-align:left;vertical-align:top;line-height:1.7}
+th{background:var(--paper-2);font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+td b{font-weight:700}
+.law{margin-top:18px;padding:18px 24px;background:var(--ink);color:var(--paper);border-radius:10px;font-family:var(--serif);font-size:15px;font-weight:600}
+footer{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════════ TOC ════════ -->
+<nav class="toc">
+  <div class="toc-brand">Case Study · 手冊 v3</div>
+  <div class="toc-group">案例</div>
+  <a href="#bg"><span class="dot" style="background:var(--ink-3)"></span>案例背景</a>
+  <div class="toc-group">八步驟推演</div>
+  <a href="#c0"><span class="dot" style="background:var(--s0)"></span>0 需求探索（PRD）</a>
+  <a href="#c1"><span class="dot" style="background:var(--s1)"></span>1 蓋地基</a>
+  <a href="#c2"><span class="dot" style="background:var(--s2)"></span>2 SDD ⇄ Prototype</a>
+  <a href="#c3"><span class="dot" style="background:var(--s3)"></span>3 DS v1 造冊</a>
+  <a href="#c4"><span class="dot" style="background:var(--s4)"></span>4 拆單子</a>
+  <a href="#c5"><span class="dot" style="background:var(--s5)"></span>5 逐張執行＋驗收</a>
+  <a href="#c6"><span class="dot" style="background:var(--s6)"></span>6 階段驗收</a>
+  <a href="#c7"><span class="dot" style="background:var(--s7)"></span>7 封存歸檔</a>
+  <div class="toc-group">附錄</div>
+  <a href="#appX">X · 這份 PRD 值得抄的寫法</a>
+</nav>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+
+<p class="eyebrow">Workflow Case Study</p>
+<h1>工作流程案例<br>萊廷照明 內部業務查詢系統</h1>
+<p class="cover-sub">拿一份<b>真實的 PRD</b>（萊廷照明 v0.7，MVP 範圍定稿），照《工作流程手冊 v3》的八步驟完整走一遍：每一步在這個專案上具體長什麼樣、對 Claude 說哪句話、會產出什麼東西。</p>
+
+<div class="cover-meta">
+  <div><b>案例來源</b>萊廷照明 PRD v0.7（2026-06-03）</div>
+  <div><b>搭配閱讀</b>工作流程手冊v3.html</div>
+  <div><b>使用模版</b>模版v2/</div>
+</div>
+
+<div class="principle">
+  <p>閱讀前先知道：步驟 0 的 PRD 是<b>真實文件</b>（它從 v0.1 演進到 v0.7 的過程本身就是教材）；步驟 1～7 的產出是<b>依手冊推演的示範</b>，讓你看到「照流程走會長什麼樣」，不是實際執行紀錄。</p>
+</div>
+
+<!-- ── 案例背景 ── -->
+<h2 class="h-sec" id="bg">案例背景：這是什麼產品</h2>
+<p class="h-sec-sub">看懂後面的推演，需要先知道的幾件事。</p>
+
+<div class="field"><div class="field-label">要解決的問題</div>
+  <div class="field-body">萊廷照明的業務員在客戶現場查產品規格與報價，目前靠翻 <b>13 本 PDF 型錄</b>＋打電話回公司問價，一次要 <b>10～15 分鐘</b>，在客戶面前顯得不專業，也錯失成交時機。</div></div>
+
+<div class="field"><div class="field-label">MVP 要做什麼</div>
+  <div class="field-body">一個手機優先的查詢系統：業務員登入後，<b>30 秒內</b>搜到產品、展示規格、查分層單價（預設隱藏、點擊才顯示）、把產品加進報價清單。資料規模 <b>≥2000 SKU</b>，搜尋回饋 <b>≤100ms</b>。</div></div>
+
+<div class="field"><div class="field-label">幾個關鍵設計決策</div>
+  <div class="field-body">
+    <ol class="spec">
+      <li><b>三層帳號（內部員工／一級代理／二級代理）</b>——資料表與 RLS 預先建好三層結構，但 MVP 的 UI 只開放內部員工，代理商選項完全不出現</li>
+      <li><b>產品層級扁平化（v0.7 收斂）</b>——「系列／主標／副標」存成三個獨立文字欄位，不建關聯表不建階層，每筆 SKU 各自獨立成卡片</li>
+      <li><b>單價預設隱藏</b>——點擊才展開四種價格 Tab（牌價／批發／工程／經銷優惠），關閉 Modal 自動重置為隱藏，避免客戶瞄到底價</li>
+      <li><b>MVP 不做後台維護介面</b>——產品資料、標籤由工程師直接維護 Supabase DB／Storage；帳號不發 Email，管理員直接設初始密碼</li>
+    </ol>
+  </div></div>
+
+<div class="field"><div class="field-label">技術定錨</div>
+  <div class="field-body">Supabase（PostgreSQL＋RLS＋Storage）；搜尋走 pg_trgm 全文檢索＋瀏覽器 LRU 快取；圖片存 Storage 的 <span class="file">product-images/{圖片資料夾}/001.png</span>；行為事件全程寫 <span class="file">events</span> 表（分析介面「即將上線」）。</div></div>
+
+<!-- ════════ STEP 0 ════════ -->
+<section class="step" id="c0" style="--sc:var(--s0)">
+  <div class="step-head">
+    <span class="step-num">步驟 0</span>
+    <h2>需求探索與 PRD</h2>
+    <span class="q">本案例的真實起點</span>
+  </div>
+
+  <div class="field"><div class="field-label">這一步發生什麼</div>
+    <div class="field-body">老闆腦中的起點不是「我要一個查詢系統」，而是「業務員在客戶面前翻 13 本 PDF、還要打電話回來問價」。經過來回討論，把它聊成一份可鎖定的 PRD——這個案例的第一句話大概是這樣：</div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">整個專案的第一句話（套用手冊步驟 0 卡片）</span><button onclick="cp(this)">複製</button></div>
+    <pre>我想做一個 <em>幫照明公司業務員在客戶現場快速查產品規格和報價的工具</em>。
+先跟我討論需求：這在解決什麼問題？給誰用？第一階段做哪些功能就好？
+先不要談任何技術。討論清楚後，照模版 PRD.md 的格式寫成 PRD，
+最後帶我跑一遍文末的「鎖定檢查清單」。</pre>
+  </div>
+
+  <div class="field"><div class="field-label">對照手冊的<br>八條內容規範</div>
+    <div class="field-body">這份 PRD 是檢查表的好範本，逐條對：
+      <table>
+      <tr><th>規範</th><th>v0.7 裡實際的寫法</th></tr>
+      <tr><td><b>1 問題陳述</b></td><td>「翻紙本型錄、打電話問公司、代理商依賴業務員」三點，沒參與的人看完能復述</td></tr>
+      <tr><td><b>2 目標用戶</b></td><td>三層 Persona 表（內部員工／一級代理／二級代理），各附主要需求與 MVP 開放與否</td></tr>
+      <tr><td><b>3 範圍邊界</b></td><td>Out of Scope 表列了 Excel 匯入、後台維護 UI、Email 通知等十多項，<b>每項附原因</b></td></tr>
+      <tr><td><b>4 功能清單</b></td><td>F-01～F-23 全部標 Must／Should／Could，被砍的項目劃掉但保留（看得到取捨史）</td></tr>
+      <tr><td><b>5 成功指標</b></td><td>查詢時間 10~15 分鐘 → ≤30 秒；13 本 PDF → 100% 入庫；每位業務員每週 ≥5 次（events 表自動統計）</td></tr>
+      <tr><td><b>6 驗收標準</b></td><td>十一章逐條可勾選，具體到「輸入『70』可匹配『50~90』的範圍欄位」</td></tr>
+      <tr><td><b>7 邊界情境</b></td><td>經銷優惠為 NULL 時 Tab 自動隱藏、跨產品箭頭到末端變灰不循環、斷網顯示提示</td></tr>
+      <tr><td><b>8 響應速度</b></td><td>搜尋 ≤100ms、初始載入 ≤3 秒（4G）、跨裝置同步 ≤5 秒——<b>全部有數字</b></td></tr>
+      </table>
+    </div></div>
+
+  <div class="field"><div class="field-label">真實的演進</div>
+    <div class="field-body">這份 PRD 走了七個版本才鎖定，其中兩次是流程裡最有教學價值的：<br><br>
+      <b>v0.6 大砍範圍</b>——把 Excel 批次匯入、單筆產品編輯、後台標籤管理全移出 MVP，改成「工程師直接維護 DB」。這就是手冊說的「這次不做什麼」比「做什麼」更重要。<br><br>
+      <b>v0.7 資料模型收斂</b>——「主標→款式→子項」三層要不要建關聯表？最後拍板：<b>不建層級，三個獨立文字欄位，每筆 SKU 一張卡</b>，理由是「層級只用於顯示與篩選，攤平後資料模型最簡單、可貼資料直接匯入」。連帶把 Modal 款式 Tab、子項導航整組移除。
+      <div class="callout"><div class="callout-label">案例眉角</div>
+        <ul>
+          <li>v0.7 這種「鎖定後又改」不是失敗——它走了正規程序：寫變更摘要、標明連帶簡化、把廢棄的保留問題一併結案。怕的是不留痕跡的偷改。</li>
+          <li>新想法沒有塞回本階段：報價單 PDF、庫存串接全部標「即將上線」或進「移出 MVP 清單」，這就是手冊說的「下一階段候選清單」。</li>
+          <li>不確定的事老實列在「保留問題」（二級代理對應哪種價格？N1 系列無廠商料號？），沒有假裝已解決。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">PRD 鎖定 → 進入步驟 1（本案例版）</span><button onclick="cp(this)">複製</button></div>
+    <pre>PRD 已鎖定（v0.7）。開始蓋地基：
+1. 從 PRD 摘 3～5 行，回填 CLAUDE.md 開頭的「專案概要」。
+2. 產品調性是「工具型 B2B、手機優先、客戶在旁邊看、戶外要高對比」，
+   依此提出 2～3 套 UI 技術組合（CSS 框架＋元件庫＋字體＋icon＋間距），
+   每套做一頁樣張 HTML 放 prototypes/samples/，讓我親眼比較。
+3. 我挑定後，填入 DESIGN_SYSTEM.md 的五項鎖定表＋樣張記錄，
+   tokens.css 骨架對齊選型。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 1 ════════ -->
+<section class="step" id="c1" style="--sc:var(--s1)">
+  <div class="step-head">
+    <span class="step-num">步驟 1</span>
+    <h2>蓋地基（規矩＋選型）</h2>
+    <span class="q">以下為推演示範</span>
+  </div>
+
+  <div class="field"><div class="field-label">1.1～1.2<br>複製＋回填</div>
+    <div class="field-body">複製 模版v2/ 成新專案資料夾、<span class="file">chmod +x scripts/*.sh</span>。然後從 PRD 抄 4 行回填 CLAUDE.md 專案概要：</div></div>
+
+  <div class="doc">
+    <div class="doc-head"><span class="dl">產出摘錄</span><span class="dt">CLAUDE.md · 專案概要（回填後）</span></div>
+    <pre>- <b>這個專案做什麼</b>：萊廷照明內部業務查詢系統——業務員在客戶現場
+  30 秒內查到產品規格與分層單價，並建立報價清單。
+- <b>給誰用</b>：MVP 只開放內部業務員；代理商帳號架構保留、UI 不開放。
+- <b>本階段目標</b>：MVP 上線——搜尋（≤100ms）、產品卡片與 Modal、
+  單價預設隱藏、報價清單跨裝置同步、後台帳號管理。
+- <b>目前進度</b>：地基階段（DS v0 選型中）。</pre>
+  </div>
+
+  <div class="field"><div class="field-label">1.3 DS v0 選型</div>
+    <div class="field-body">調性線索全在 PRD 的非功能需求裡：戶外強光不可閱讀（高對比）、觸控區域 ≥48px、字體 ≥17px、手機優先＋投影機 1280px 模式。據此請 AI 提三套組合做樣張：
+      <table>
+      <tr><th>組合</th><th>內容</th><th>樣張看完的判斷（示範）</th></tr>
+      <tr><td><b>A</b></td><td>Tailwind（CDN）＋ DaisyUI ＋ Noto Sans TC ＋ Lucide ＋ 4px 階梯</td><td>元件現成、對比可調高，<b>選定 ✓</b></td></tr>
+      <tr><td><b>B</b></td><td>Tailwind ＋ 純自寫元件 ＋ 思源黑體 ＋ Heroicons</td><td>最自由但每個元件都要自己做，MVP 時程吃緊</td></tr>
+      <tr><td><b>C</b></td><td>Bootstrap 5 ＋ 原生元件 ＋ 系統字體</td><td>質感偏舊，價格 chip、卡片牆樣式要大量覆寫</td></tr>
+      </table>
+      選 A 之後跑 DESIGN_SYSTEM.md 的<b>開源元件庫三檢查</b>：DaisyUI 與 Tailwind 相容 ✓、有 CDN 版供 prototype 用 ✓、主題變數能接 tokens.css ✓。</div></div>
+
+  <div class="field"><div class="field-label">1.4 填表鎖定</div>
+    <div class="field-body">五項鎖定表（示範值）：CSS 框架 Tailwind（禁止替代：手寫 raw CSS 佈局）／元件庫 DaisyUI（禁止：另抓其他元件庫）／字體 Noto Sans TC（禁止：系統預設黑體）／icon Lucide（禁止：emoji 當 icon）／間距 4px 階梯（禁止：奇數 px）。tokens.css 骨架同步建立，品牌色暫標 TODO（等樣品屋定）。</div></div>
+
+  <div class="field"><div class="field-label">1.5 驗證 hook</div>
+    <div class="field-body">開一個 Claude Code session：確認開場有 Phase 狀態簡報（phase-status 在跑）；請 AI 試寫 <span class="file">config/test.ts</span> 確認被擋下（protect-files 在跑）；測完清除痕跡。
+      <div class="callout"><div class="callout-label">案例眉角</div>
+        <ul>
+          <li>這個產品「客戶站在旁邊看螢幕」是選型的硬條件——樣張要拿到手機上、走到大太陽下實際看，不是在桌機瀏覽器裡挑。</li>
+          <li>價格數字是這個系統最重要的視覺元素（NT$ 385 / 米），樣張裡要放一個價格 chip 看清楚字重與對比，再決定。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">建材鎖定 → 進入步驟 2（本案例版）</span><button onclick="cp(this)">複製</button></div>
+    <pre>設計系統 v0 已鎖定。進入 SDD ⇄ prototype 並行：
+1. 先給我 SDD 草稿：Supabase 架構、API 清單、資料表設計
+  （products 扁平三欄位、product_prices 四種價格、RLS 三層帳號）。
+2. 同時做 <em>搜尋頁＋產品詳細 Modal</em> 的 prototype，必須用鎖定建材＋tokens.css，
+   每個畫面要有四種狀態：正常、載入中、沒資料、出錯。
+   單價區塊要做出「預設隱藏 → 點擊展開四價 Tab」的互動。
+3. 兩邊互相發現的問題，記進 SDD 的「Prototype 互餵記錄」並同步修改。
+做完 prototype 先給我看，我確認後你再收尾 SDD（含響應速度承接表），
+最後各跑各的鎖定檢查清單。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 2 ════════ -->
+<section class="step" id="c2" style="--sc:var(--s2)">
+  <div class="step-head">
+    <span class="step-num">步驟 2</span>
+    <h2>SDD ⇄ Prototype（並行互改）</h2>
+    <span class="q">怎麼做＋長什麼樣</span>
+  </div>
+
+  <div class="field"><div class="field-label">SDD 會長出什麼</div>
+    <div class="field-body">架構圖（瀏覽器 → Supabase：PostgREST＋RLS、pg_trgm、Storage）／資料表（products、product_prices、users、favorites、quote_items、view_history、search_history、quick_tags、events）／API 清單每支含<b>成功、失敗、空資料</b>三態／響應速度承接表／ADR。其中 ADR-001 直接繼承 PRD v0.7 的拍板：</div></div>
+
+  <div class="doc">
+    <div class="doc-head"><span class="dl">產出摘錄</span><span class="dt">SDD.md · ADR-001＋響應速度承接表（節選）</span></div>
+    <pre><b>ADR-001 產品層級扁平化</b>
+背景：軌道燈槽系列「副標＝子項」1:1；燈帶控制器系列一個副標下多筆 SKU。
+選項：a) 三層關聯表  b) 自關聯樹  c) 系列/主標/副標三個獨立文字欄位
+結論：採 c。層級只用於顯示與篩選，不需在 Modal 內導航；
+      攤平後可貼資料直接匯入，無「改 Excel 順序導致關聯錯亂」風險。
+（決策來源：PRD v0.7 變更摘要，問題 B 收口）
+
+<b>響應速度承接表</b>
+PRD 期望           技術指標                實作手段                  驗證方式
+搜尋回饋 ≤100ms    API &lt;50ms＋渲染&lt;20ms   pg_trgm GIN 索引＋        DevTools 計時，
+                                          瀏覽器 LRU 快取＋debounce  2000 SKU 種子資料實測
+初始載入 ≤3s(4G)   首屏資源 &lt;500KB        卡片圖片 lazy load        Lighthouse 4G 模擬
+跨裝置同步 ≤5s     寫入後 5s 內可讀        本機即時＋背景同步寫入     雙裝置碼錶實測</pre>
+  </div>
+
+  <div class="field"><div class="field-label">Prototype 要做的</div>
+    <div class="field-body">搜尋頁（header 放大鏡展開的一般＋進階兩層面板、快速標籤列、卡片牆、搜尋摘要四維統計）／產品詳細 Modal（照片輪播＋sticky、zebra 規格表、單價區塊、跨產品左右箭頭）／報價清單頁。<b>每個畫面四態</b>（正常／載入中／沒資料／出錯），兩視口（1440×900、375×812）截圖存檔。全部用 DS v0 建材＋tokens.css。</div></div>
+
+  <div class="field"><div class="field-label">互餵記錄（示範）</div>
+    <div class="field-body">
+      <table>
+      <tr><th>#</th><th>誰發現</th><th>內容</th><th>回頭改了什麼</th></tr>
+      <tr><td>1</td><td>prototype</td><td>篩選到 0 筆時畫面死白，業務員會慌</td><td>SDD 的搜尋 API 補「空資料」三態 schema；prototype 加「無結果＋一鍵清條件」狀態</td></tr>
+      <tr><td>2</td><td>SDD</td><td>經銷優惠價可為 NULL</td><td>prototype 的價格 Tab 補「NULL 時該 Tab 不出現」的狀態</td></tr>
+      <tr><td>3</td><td>prototype</td><td>業務員常看燈帶局部細節，輪播圖不夠</td><td>SDD 補 Lightbox 長按放大的 touch 事件規格（位移 ≥50px、≤600ms）</td></tr>
+      </table>
+      <div class="callout"><div class="callout-label">案例眉角</div>
+        <ul>
+          <li>「單價預設隱藏、關 Modal 自動重置」是這個產品的<b>商業安全需求</b>，必須在 prototype 階段就做出互動讓老闆親手點過——文字描述感受不到「客戶會不會瞄到」。</li>
+          <li>核心規格 lookup（E27 燈泡→燈座·瓦數·色溫；磁吸燈→瓦數·色溫·防水等級）是前端硬編碼表，SDD 要把這張表完整寫進去，prototype 每種副標各做一張卡驗證。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">兩份定稿 → 進入步驟 3（本案例版）</span><button onclick="cp(this)">複製</button></div>
+    <pre>prototype 和 SDD 都定稿了。執行 DS v1 token 造冊：
+掃描 prototype 實際用到的顏色、字級、間距、陰影，回填 tokens.css 並清掉 TODO。
+每個值判斷：合理的新 token 收進冊子；prototype 偷懶寫死的，
+改回既有 token 並同步修 prototype。建材若有變動，登記 DESIGN_SYSTEM.md 變更記錄。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 3 ════════ -->
+<section class="step" id="c3" style="--sc:var(--s3)">
+  <div class="step-head">
+    <span class="step-num">步驟 3</span>
+    <h2>DS v1（token 登記造冊）</h2>
+    <span class="q">十幾分鐘</span>
+  </div>
+
+  <div class="field"><div class="field-label">這個案例會<br>造出哪些冊</div>
+    <div class="field-body">掃 prototype 之後，這個產品特有的 token 大概是：</div></div>
+
+  <div class="doc">
+    <div class="doc-head"><span class="dl">產出摘錄</span><span class="dt">tokens.css（v1 節選，語意命名）</span></div>
+    <pre>--color-price-emphasis:  /* 單價數字，全站最重要的字 */
+--color-stock-ok:        /* ○ 庫存充足 */
+--color-stock-out:       /* ✕ 缺貨中 */
+--color-tag-chip:        /* 副標／標籤 chip 底色 */
+--font-size-body: 17px;  /* PRD 非功能需求：≥17px */
+--size-touch-target: 48px; /* PRD：觸控區域 ≥48px */
+--card-thumb-ratio: 4 / 3; /* 卡片縮圖 4:3 contain */</pre>
+  </div>
+
+  <div class="field"><div class="field-label">偷懶值的處理</div>
+    <div class="field-body">示範判斷：prototype 裡「缺貨中」直接寫了 <span class="file">#D9534F</span> → 不收進冊子，改用既有的 <span class="file">--color-stock-out</span> 並同步修 prototype；「客戶確認中」灰色是合理新需求 → 以語意名收錄。完成後 tokens.css 無 TODO、無孤兒值，validate-tokens hook 之後就拿這本帳監工。
+      <div class="callout"><div class="callout-label">案例眉角</div>
+        <ul>
+          <li>17px／48px 這兩個值來自 PRD 的可用性需求，造冊時直接寫成 token——之後任何畫面違反，hook 的非階梯檢查＋驗收都抓得到。</li>
+        </ul>
+      </div>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">造冊完成 → 進入步驟 4（開新對話）</span><button onclick="cp(this)">複製</button></div>
+    <pre>文件都齊了，開始拆單。
+讀 PRD、SDD、prototype、DESIGN_SYSTEM.md、architecture.md，
+照 plans-template.md 的格式把 MVP 拆成任務單，按依賴順序編號放進 plans/。
+要求：每張單把需要的規格「直接抄進去」（資料表、API 格式、畫面對應區塊與狀態），
+不准寫「詳見 SDD」。可參考示範單 plans-example-002-login-api.md 的寫法。
+拆完先列任務清單和依賴順序給我過目，再寫單子。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 4 ════════ -->
+<section class="step" id="c4" style="--sc:var(--s4)">
+  <div class="step-head">
+    <span class="step-num">步驟 4</span>
+    <h2>拆單子（plans/）</h2>
+    <span class="q">唯一一次讀全部文件</span>
+  </div>
+
+  <div class="field"><div class="field-label">任務清單（示範）</div>
+    <div class="field-body">這個 MVP 用「由裡到外」為主、UI 部分「一畫面一單」的混用拆法：
+      <table>
+      <tr><th>單號</th><th>任務</th><th>依賴</th><th>對應 PRD</th></tr>
+      <tr><td>001</td><td>資料層：products／product_prices／users 等九張表＋RLS＋2000 SKU 種子資料</td><td>—</td><td>§6、§12</td></tr>
+      <tr><td>002</td><td>登入、Session 7 天、首次登入強制改密</td><td>001</td><td>F-01／02／03</td></tr>
+      <tr><td>003</td><td>搜尋 API：pg_trgm＋數值範圍解析＋LRU 快取（≤100ms）</td><td>001</td><td>F-04</td></tr>
+      <tr><td>004</td><td>產品卡片牆＋搜尋摘要＋自動縮圖模式（≤8 筆）</td><td>003</td><td>F-19、§7.6</td></tr>
+      <tr><td>005</td><td>進階搜尋兩層面板（系列 → 動態屬性篩選）</td><td>003</td><td>F-09、§7.2</td></tr>
+      <tr><td>006</td><td>產品詳細 Modal：輪播／規格表／單價隱藏展開</td><td>004</td><td>F-05、§7.7</td></tr>
+      <tr><td>007</td><td>Lightbox 長按放大＋跨產品左右導航＋標籤觸發搜尋</td><td>006</td><td>F-12／21、§7.7.1</td></tr>
+      <tr><td>008</td><td>報價清單：加入／調量／小計＋本機即時＋同步 ≤5s</td><td>006</td><td>F-06、§8</td></tr>
+      <tr><td>009</td><td>收藏夾＋瀏覽紀錄（90 天自動清）</td><td>006</td><td>F-10／11</td></tr>
+      <tr><td>010</td><td>快速標籤＋歷史搜尋（20 筆、debounce 1.5s）</td><td>003</td><td>F-17／18</td></tr>
+      <tr><td>011</td><td>後台帳號管理（建立／停用／重設密碼）</td><td>002</td><td>F-07、§9.1</td></tr>
+      <tr><td>012</td><td>events 行為記錄＋響應式雙模式（手機／投影機 1280px）</td><td>004</td><td>F-14／23</td></tr>
+      </table>
+    </div></div>
+
+  <div class="field"><div class="field-label">粒度檢查（示範）</div>
+    <div class="field-body">原本 Modal 想開一張單，問兩個問題後拆成 006＋007：「一個對話做得完嗎？」——輪播＋規格表＋價格邏輯＋Lightbox＋跨產品導航塞一張太肥；「能獨立驗收嗎？」——006 做完就能點開 Modal 驗，007 再疊互動。反例：「快速標籤」和「歷史搜尋」都很小且同屬搜尋輔助 → 併成 010。</div></div>
+
+  <div class="field"><div class="field-label">便當單示範</div>
+    <div class="field-body">003 號單的關鍵區塊，看「規格直接抄入」長什麼樣：</div></div>
+
+  <div class="doc">
+    <div class="doc-head"><span class="dl">產出摘錄</span><span class="dt">plans/003-search-api.md（節選）</span></div>
+    <pre><b>## 2 規格內嵌</b>（從 SDD 抄入，禁止寫「詳見 SDD」）
+- 搜尋範圍欄位：品號、副標、標籤、簡述、規格數值
+- 數值範圍解析：規格欄存「50~90」這類字串。
+  輸入單一數值（如「70」）→ 解析範圍欄位，匹配 50≤70≤90 的產品；
+  輸入完整字串（如「50~90」）→ 精確字串匹配。
+- 效能：API &lt;50ms（pg_trgm GIN 索引），前端 debounce，LRU 快取近 N 次查詢。
+- 回傳格式：成功 { data: T }／失敗 { error: { code, message } }／
+  空資料 { data: [] }（不是 error）。
+
+<b>## 3 視覺真相來源</b>
+prototypes/search.html「搜尋面板」區塊。
+涉及狀態：☑正常 ☑載入中 ☑沒資料 ☑出錯。偏離容忍度：±4px。
+
+<b>## 4 DONE WHEN</b>
+- Scenario 1：Given 2000 筆種子資料 When 輸入「燈帶」 Then 100ms 內
+  更新列表且結果皆含關鍵字（不需按搜尋鍵）
+- Scenario 2：Given 產品瓦數欄為「50~90」 When 輸入「70」
+  Then 該產品出現在結果
+- Scenario 3：Given 無符合條件 When 輸入「不存在的詞」
+  Then 顯示無結果狀態＋可一鍵清除條件
+（＋通用 DoD 九條）
+
+<b>## 5 CONSTRAINTS</b>
+不准碰：config/、tokens.css、prototypes/、其他 features/ 模組。
+需修改：src/features/search/ 內新建；src/shared/types/product.ts 加型別。</pre>
+  </div>
+
+  <div class="field"><div class="field-label">自檢</div>
+    <div class="field-body">抽 003 模擬問：「執行 AI 只看這張單＋CLAUDE.md 做得出來嗎？」——若答不出「範圍解析遇到『二尺』這種非數字怎麼辦」，代表便當缺料，把 SDD 的答案（非數字規格走字串匹配）補抄進單子。拆完關閉規劃對話。</div></div>
+</section>
+
+<!-- ════════ STEP 5 ════════ -->
+<section class="step" id="c5" style="--sc:var(--s5)">
+  <div class="step-head">
+    <span class="step-num">步驟 5</span>
+    <h2>逐張執行＋逐張驗收</h2>
+    <span class="q">12 張單 × 12 個新對話</span>
+  </div>
+
+  <div class="field"><div class="field-label">每張單的開場</div>
+    <div class="field-body">以 003 為例，開全新對話貼：</div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">執行單（每張都開新對話）</span><button onclick="cp(this)">複製</button></div>
+    <pre>執行 plans/<em>003-search-api</em>.md，先把單子的「狀態」改為「進行中」。
+只准讀：CLAUDE.md、這張單、單裡列出的目標檔案。不要讀 PRD 或 SDD。
+做完要：測試全綠、完成標準逐項打勾、執行紀錄四項填好，才回報完成。</pre>
+  </div>
+
+  <div class="field"><div class="field-label">驗收實況（示範）</div>
+    <div class="field-body">你對照 DONE WHEN 逐條勾。假設 Scenario 2 沒過——輸入「70」找不到「50~90」的產品，因為 AI 只做了字串比對。回饋要具體：</div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">驗收不通過的回饋（本案例版）</span><button onclick="cp(this)">複製</button></div>
+    <pre>驗收不通過。Scenario 2：<em>輸入「70」沒有匹配到瓦數「50~90」的產品——
+目前只做了字串包含比對，沒有把範圍欄位解析成 min/max 再判斷落點</em>。
+請修正後重跑測試再回報。</pre>
+  </div>
+
+  <div class="field"><div class="field-label">Hook 在這一步<br>的實際工作</div>
+    <div class="field-body">
+      <table>
+      <tr><th>情境（本案例）</th><th>哪支 hook</th><th>行為</th></tr>
+      <tr><td>AI 想順手改 config/ 裡的 Supabase 連線設定</td><td>protect-files</td><td>exit 2 直接擋下，要求改走人工授權</td></tr>
+      <tr><td>006 號單把價格 chip 寫死 <span class="file">#C8602A</span></td><td>validate-tokens</td><td>警告 raw hex，下一輪改回 <span class="file">var(--color-price-emphasis)</span></td></tr>
+      <tr><td>AI 喊「003 完成」但執行紀錄的「測試結果」還是佔位文字</td><td>stop-review</td><td>打回去：強制把四項紀錄補完才准結束</td></tr>
+      <tr><td>隔天開新對話做 004</td><td>phase-status</td><td>開場簡報：plans/ 佇列 3 完成／9 待執行、目前進行中＝無</td></tr>
+      </table>
+      <div class="callout"><div class="callout-label">案例眉角</div>
+        <ul>
+          <li>UI 單（004／006）驗收時開手機並排比對 prototype——這個產品的卡片牆 4:3 縮圖、價格 chip 對比，差 4px 就放水的話，12 張單之後整個現場展示質感就走樣。</li>
+          <li>做 008 報價清單時若發現「客戶想要報價單匯出 PDF」——這是新需求，記回 PRD 候選清單，<b>不在執行對話裡擴單</b>。</li>
+        </ul>
+      </div>
+    </div></div>
+</section>
+
+<!-- ════════ STEP 6 ════════ -->
+<section class="step" id="c6" style="--sc:var(--s6)">
+  <div class="step-head">
+    <span class="step-num">步驟 6</span>
+    <h2>階段驗收</h2>
+    <span class="q">是不是當初想要的？</span>
+  </div>
+
+  <div class="field"><div class="field-label">四層驗收<br>在本案例的長相</div>
+    <div class="field-body">
+      <table>
+      <tr><th>層</th><th>對照物</th><th>本案例具體做法</th></tr>
+      <tr><td><b>1 功能</b></td><td>PRD 十一章驗收標準</td><td>逐條勾：RLS 直呼 API 拿不到越權價格、停用帳號立即無法登入、經銷優惠 NULL 時 Tab 不出現、關 Modal 單價重置隱藏……每條記「怎麼驗的」</td></tr>
+      <tr><td><b>2 視覺</b></td><td>prototype</td><td>走完整流程「搜尋 → 卡片 → Modal → 加入報價 → 清單調量」與 prototype 並排比對，不是逐頁截圖</td></tr>
+      <tr><td><b>3 技術</b></td><td>SDD 響應速度承接表</td><td><b>實測不憑感覺</b>：2000 SKU 下搜尋計時 ≤100ms、Lighthouse 4G 首載 ≤3s、雙裝置碼錶同步 ≤5s</td></tr>
+      <tr><td><b>4 用戶</b></td><td>PRD 成功指標</td><td>找一位真的業務員拿手機演「客戶說要嵌入天花板的白光崁燈」：30 秒內找到、展示規格、查價不被客戶看到底價</td></tr>
+      </table>
+    </div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">全部單子驗收完 → 階段驗收（本案例版）</span><button onclick="cp(this)">複製</button></div>
+    <pre>所有任務單都驗收完了。進行階段驗收：
+1. 對照 PRD 的驗收清單逐條檢查，每條記下「怎麼驗證的」。
+2. 對照 PRD 的「響應速度期望」實測一遍，不是憑感覺：
+   2000 SKU 種子資料下搜尋 ≤100ms、4G 首次載入 ≤3 秒、跨裝置同步 ≤5 秒。
+3. 沒達標的列出來，附差距和你建議的處理方式（修／列為已知問題／砍掉）。</pre>
+  </div>
+</section>
+
+<!-- ════════ STEP 7 ════════ -->
+<section class="step" id="c7" style="--sc:var(--s7)">
+  <div class="step-head">
+    <span class="step-num">步驟 7</span>
+    <h2>封存歸檔</h2>
+    <span class="q">為階段二鋪路</span>
+  </div>
+
+  <div class="field"><div class="field-label">本案例的封存</div>
+    <div class="field-body">
+      <span class="file">docs/features/01-業務查詢MVP/</span> ← PRD v0.7、SDD、prototypes/<br>
+      <span class="file">plans/done/</span> ← 001～012（含執行紀錄，不刪）<br>
+      <span class="file">architecture.md</span> ← 功能模組清單補 search／product-card／product-modal／quote-list／favorites／admin-accounts／events 七列；目錄樹與重要檔案索引對齊現況。</div></div>
+
+  <div class="field"><div class="field-label">階段二的候選<br>（PRD 已備好）</div>
+    <div class="field-body">PRD 的「已決定移出 MVP」清單就是現成的下一階段菜單：代理商帳號開放（架構與 RLS 已建好，UI 解鎖即可）、Email 通知機制、Excel 批次匯入、完整報價流程（草稿／審核／PDF 產出）、即時跨裝置同步（Realtime）、庫存串接。</div></div>
+
+  <div class="prompt">
+    <div class="prompt-head"><span class="pl">Prompt</span><span class="pt">開始第二階段（本案例版，開新對話）</span><button onclick="cp(this)">複製</button></div>
+    <pre>開始第二階段。基於第一階段的 <em>業務查詢系統 MVP</em>（已封存），我想做
+<em>代理商帳號開放：一級代理看批發價、二級代理價格待確認，含 Email 通知</em>。
+寫一份新的增量 PRD：只寫新功能，開頭一句帶過第一階段即可，不用重讀舊文件。
+需要了解現有系統時，看 architecture.md 和程式碼
+（RLS 三層結構第一階段已建好，這次主要是解鎖 UI 與通知）。</pre>
+  </div>
+
+  <div class="law">這個案例的階段二幾乎不用碰資料層——因為步驟 0 的 PRD 早就決定「架構保留、UI 不開放」。前期多想一步，後期就少拆好幾張單。</div>
+</section>
+
+<!-- ════════ 附錄 ════════ -->
+<h2 class="h-sec" id="appX">附錄 X｜這份 PRD 值得抄的寫法</h2>
+<p class="h-sec-sub">下次寫自己的 PRD，把這五招帶走。</p>
+<table>
+<tr><th>#</th><th>寫法</th><th>在萊廷 PRD 的實例</th><th>省下的代價</th></tr>
+<tr><td>1</td><td>響應速度給數字，不寫「要快」</td><td>搜尋 ≤100ms（API&lt;50ms＋網路 30-50ms＋渲染&lt;20ms）、載入 ≤3s、同步 ≤5s</td><td>步驟 2 能寫承接表、步驟 6 能實測，不會驗收時各說各話</td></tr>
+<tr><td>2</td><td>Out of Scope 每項附原因</td><td>「Excel 匯入：MVP 移除，工程師直接維護 DB，未來版本評估後台介面」</td><td>三個月後不會有人問「當初為什麼不做」然後重新吵一輪</td></tr>
+<tr><td>3</td><td>砍掉的功能劃掉但保留</td><td>~~F-08~~、~~F-13~~、~~F-20~~ 留在功能表上</td><td>取捨史可追溯，新人接手看得到完整脈絡</td></tr>
+<tr><td>4</td><td>架構預留與 UI 開放分開談</td><td>三層帳號 schema＋RLS 先建、UI 只開內部員工</td><td>階段二解鎖代理商時不動資料層，不用遷移</td></tr>
+<tr><td>5</td><td>不確定的事列「保留問題」</td><td>二級代理對應價格？N1 系列無廠商料號？——列出來、標影響、不假裝已解決</td><td>手冊步驟 2 的原話：假裝的代價在步驟 5 加倍償還</td></tr>
+</table>
+
+<footer>工作流程案例 · 萊廷照明 內部業務查詢系統 · 依據 PRD v0.7（2026-06-03）＋工作流程手冊 v3 推演 · 步驟 1～7 為示範非實際執行紀錄</footer>
+
+</main>
+</div>
+
+<script>
+function cp(btn){
+  const pre = btn.closest('.prompt').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    const t = btn.textContent; btn.textContent = '已複製 ✓';
+    setTimeout(()=>{ btn.textContent = t; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
